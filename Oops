@@ -1,0 +1,80 @@
+// 1. ABSTRACTION & POLYMORPHISM
+// We define a Trait instead of a base class. 
+// This acts as the "Interface" that different objects must adhere to.
+trait Shape {
+    fn area(&self) -> f64;
+    fn description(&self) -> String;
+}
+
+// 2. ENCAPSULATION
+// A Struct to hold state. 
+// Notice fields are private by default (no 'pub').
+struct Circle {
+    radius: f64,
+}
+
+// Methods specific to Circle (Encapsulation of logic)
+impl Circle {
+    // Constructor (idiomatic way to initialize private fields)
+    fn new(radius: f64) -> Self {
+        Circle { radius }
+    }
+}
+
+// Implementing the abstract behavior for Circle
+impl Shape for Circle {
+    fn area(&self) -> f64 {
+        std::f64::consts::PI * self.radius * self.radius
+    }
+
+    fn description(&self) -> String {
+        format!("Circle with radius {}", self.radius)
+    }
+}
+
+// Another Struct
+struct Rectangle {
+    width: f64,
+    height: f64,
+}
+
+impl Rectangle {
+    fn new(width: f64, height: f64) -> Self {
+        Rectangle { width, height }
+    }
+}
+
+// Implementing the abstract behavior for Rectangle
+impl Shape for Rectangle {
+    fn area(&self) -> f64 {
+        self.width * self.height
+    }
+
+    fn description(&self) -> String {
+        format!("Rectangle {}x{}", self.width, self.height)
+    }
+}
+
+// 3. POLYMORPHISM IN ACTION
+fn main() {
+    // We create instances of our structs
+    let circle = Circle::new(5.0);
+    let rect = Rectangle::new(4.0, 6.0);
+
+    // DYNAMIC DISPATCH (The Rust equivalent of runtime polymorphism)
+    // We store different types in the same list using `Box<dyn Shape>`.
+    // This says: "A list of items allocated on the heap that implement the Shape trait."
+    let shapes: Vec<Box<dyn Shape>> = vec![
+        Box::new(circle),
+        Box::new(rect),
+    ];
+
+    println!("--- Processing Shapes ---");
+
+    for shape in shapes {
+        // We call the same methods, but the behavior changes based on the object
+        println!("Object: {}", shape.description());
+        println!("Area:   {:.2}", shape.area());
+        println!("-----------------------");
+    }
+}
